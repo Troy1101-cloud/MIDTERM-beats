@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Beats — The Portal</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Bookman Old Style', 'Bookman', 'URW Bookman L', serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    nav {
+      background: #fff;
+      padding: 15px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: block;
+    }
+    nav.hidden {
+      display: none;
+    }
+    nav ul {
+      list-style: none;
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+    nav a {
+      color: #203a43;
+      text-decoration: none;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+    }
+    nav a:hover {
+      border-bottom: 2px solid #2c5364;
+    }
+    nav .logo {
+      font-size: 1.3rem;
+      margin-right: auto;
+      font-family: 'Bookman Old Style', serif;
+    }
+    .dropdown {
+      position: relative;
+    }
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background: #fff;
+      min-width: 150px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      border-radius: 6px;
+      top: 100%;
+      left: 0;
+    }
+    .dropdown-content a {
+      display: block;
+      padding: 12px 20px;
+    }
+    .dropdown-content a:hover {
+      background: #f0f0f0;
+    }
+    .dropdown:hover .dropdown-content {
+      display: block;
+    }
+
+    /* Portal Gallery Styles */
+    .portal-wrapper {
+      display: none;
+    }
+    .portal-wrapper.active {
+      display: block;
+    }
+    .portal-header {
+      text-align: center;
+      padding: 60px 40px;
+      background: linear-gradient(135deg, rgba(15, 32, 39, 0.95), rgba(44, 83, 100, 0.9));
+    }
+    .portal-title {
+      font-size: 3.5rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+    .portal-subtitle {
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: #999;
+      text-transform: uppercase;
+    }
+    .portal-grid {
+      max-width: 1200px;
+      margin: 60px auto;
+      padding: 0 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 40px;
+    }
+    .artist-card {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .artist-card:hover .artist-frame {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .artist-frame {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    .artist-image {
+      width: 100%;
+      height: 350px;
+      background: linear-gradient(135deg, #2c5364, #203a43);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      margin-bottom: 20px;
+    }
+    .artist-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+      font-family: 'Bookman Old Style', serif;
+    }
+    .artist-sublabel {
+      font-size: 0.75rem;
+      color: #bbb;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Detail Page Styles */
+    .detail-wrapper {
+      display: none;
+    }
+    .detail-wrapper.active {
+      display: block;
+    }
+    .detail-header {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      padding: 60px 40px;
+      background: linear-gradient(135deg, rgba(15, 32, 39, 0.95), rgba(44, 83, 100, 0.9));
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .detail-image {
+      width: 200px;
+      height: 280px;
+      background: linear-gradient(135deg, #2c5364, #203a43);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
+    }
+    .detail-info h2 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      font-family: 'Bookman Old Style', serif;
+    }
+    .detail-subtitle {
+      font-size: 0.9rem;
+      color: #ccc;
+      margin-bottom: 20px;
+    }
+    .detail-bio {
+      font-style: italic;
+      color: #ddd;
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+    .back-btn {
+      display: inline-block;
+      margin: 20px 40px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      text-decoration: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Bookman Old Style', serif;
+    }
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+    .content-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px;
+    }
+    .album-section {
+      margin-bottom: 60px;
+    }
+    .album-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #2c5364;
+      padding-bottom: 15px;
+      font-family: 'Bookman Old Style', serif;
+    }
+    .songs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+    .song-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 25px;
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    .song-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .song-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffd36b;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+      margin-bottom: 10px;
+    }
+    .song-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-family: 'Bookman Old Style', serif;
+    }
+    .song-artist {
+      font-size: 0.9rem;
+      color: #999;
+      margin-bottom: 15px;
+    }
+    .song-description {
+      font-size: 0.85rem;
+      color: #bbb;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    audio {
+      width: 100%;
+      height: 35px;
+      margin-top: 15px;
+    }
+    .back-to-top {
+      text-align: center;
+      margin: 30px 0;
+    }
+    .page-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 30px 0;
+      gap: 20px;
+    }
+    .home-btn {
+      margin: 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      .portal-grid {
+        grid-template-columns: 1fr;
+        padding: 0 20px;
+      }
+      .detail-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 40px 20px;
+      }
+      .portal-title {
+        font-size: 2.5rem;
+      }
+      .artist-image {
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <ul>
+      <li class="logo">STORIES WRITTEN IN CODE</li>
+      <li><a href="./index.html">Home</a></li>
+      <li><a href="./biography/biography-1.html">Biography</a></li>
+      <li><a href="./photo-dump/index.html">Photo Dump</a></li>
+      <li class="dropdown">
+        <a href="#blog">Blog</a>
+        <div class="dropdown-content">
+          <a href="./blog-stories/blog-1.html">Blog 1</a>
+          <a href="./blog-stories/blog-2.html">Blog 2</a>
+          <a href="./blog-stories/blog-3.html">Blog 3</a>
+        </div>
+      </li>
+      <li><a href="javascript:void(0)" onclick="showPortal()">My Beats</a></li>
+    </ul>
+  </nav>
+
+  <div class="portal-wrapper active" id="portalView">
+    <div class="portal-header">
+      <h1 class="portal-title">MY BEATS</h1>
+      <p class="portal-subtitle">THE PORTAL</p>
+    </div>
+
+    <div class="portal-grid">
+      <div class="artist-card" onclick="showDetail('arthur-nery')">
+        <div class="artist-frame">
+          <div class="artist-image">🎤</div>
+          <div class="artist-name">OPM</div>
+          <div class="artist-sublabel">OPM Collection</div>
+        </div>
+      </div>
+
+      <div class="artist-card" onclick="showDetail('flow-g')">
+        <div class="artist-frame">
+          <div class="artist-image">🎸</div>
+          <div class="artist-name">R&B / Pop</div>
+          <div class="artist-sublabel">R&B / Pop Collection</div>
+        </div>
+      </div>
+
+      <div class="artist-card" onclick="showDetail('personal-collection')">
+        <div class="artist-frame">
+          <div class="artist-image">🌟</div>
+          <div class="artist-name">Personal</div>
+          <div class="artist-sublabel">Personal Favorites</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2026 TROY WINTER PAGE</p>
+    </footer>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div class="detail-wrapper" id="detailView">
+    <div id="topNav"></div>
+    
+    <div class="detail-header">
+      <div class="detail-image" id="detailImageEmoji">🎤</div>
+      <div class="detail-info">
+        <h2 id="detailName">Artist Name</h2>
+        <p class="detail-subtitle" id="detailSubtitle">Genre / Description</p>
+        <p class="detail-bio" id="detailBio">Biography goes here...</p>
+      </div>
+    </div>
+
+    <div class="content-wrapper">
+      <div id="albumsContainer"></div>
+    </div>
+
+    <footer>
+      <p>© 2026 TROY WINTER PAGE</p>
+    </footer>
+  </div>
+
+  <script>
+    const artistsData = {
+      'arthur-nery': {
+        name: 'OPM',
+        folder: 'opm',
+        subtitle: 'Original Pilipino Music — OPM Collection',
+        emoji: '🎤',
+        bio: 'A curated selection of Original Pilipino Music (OPM). Add your MP3 files to the /mp3/opm folder to make them playable.',
+        albums: [
+          {
+            title: 'Pagsisimula',
+            songs: [
+              { number: 1, title: 'Sandal Mosana', artist: 'Arthur Nery', file: 'sandalmosana.mp3' },
+              { number: 2, title: 'Sino Ba Naman', artist: 'Arthur Nery', file: 'sinobanaman.mp3' },
+              { number: 3, title: 'Isa Lang', artist: 'Arthur Nery', file: 'original sound - sonatalyrics2_musicaldown.com_1771128223.mp3' },
+              { number: 4, title: 'Malay Ko', artist: 'Daniel Padilla', file: 'original sound - sonatalyrics2_musicaldown.com_1771128301.mp3' },
+              { number: 5, title: 'Tulad Ng Hangin', artist: 'Yno', file: 'original sound - sonatalyrics2_musicaldown.com_1771128372.mp3' },
+              { number: 6, title: 'Panaginip', artist: 'Nicole', file: 'original sound - sonatalyrics2_musicaldown.com_1771128591.mp3' },
+              { number: 7, title: 'Paninindigan', artist: 'Ben-Ben', file: 'original sound - sonatalyrics2_musicaldown.com_1771128621.mp3' }
+            ]
+          }
+        ]
+      },
+      'flow-g': {
+        name: 'R&B / Pop',
+        folder: 'rnb-pop',
+        subtitle: 'R&B / Pop Collection',
+        emoji: '🎸',
+        bio: 'A curated collection of R&B and Pop tracks.',
+        albums: [
+          {
+            title: 'R&B / Pop Collection',
+            songs: [
+              { number: 1, title: 'Love Yourself', artist: 'Justin Bieber', file: 'love yourself_musicaldown.com_1771133699.mp3' },
+              { number: 2, title: 'The 30th ', artist: 'Billie Eilish', file: 'original sound - colorsquads_0_musicaldown.com_1771133942.mp3' },
+              { number: 3, title: 'Beauty And  Beat ', artist: 'Justin Bieber', file: 'original sound - kyy.liryc_musicaldown.com_1771133719.mp3' },
+              { number: 4, title: 'Without m7', artist: 'Hasley', file: 'original sound - song_lyrics207_musicaldown.com_1771133557.mp3' },
+              { number: 5, title: 'Im not The Only One', artist: 'Sam Smith', file: 'original sound - y2k_slowed_musicaldown.com_1771135557.mp3' },
+              { number: 6, title: 'Sorry', artist: 'Justin Bieber', file: 'original sound - _muzicaholix_musicaldown.com_1771133755.mp3' },
+              
+            ]
+          }
+        ]
+      },
+      'personal-collection': {
+        name: 'Personal Favorites',
+        folder: 'personal',
+        subtitle: 'Chill & Instrumental Picks',
+        emoji: '🎧',
+        bio: 'A small collection of personal tracks and lo-fi instrumentals. Place MP3 files in /mp3/personal to make these playable.',
+        albums: [
+          {
+            title: 'Personal Dump',
+            songs: [
+              { number: 1, title: 'Lay me Down', artist: 'Sam Smith', file: 'original sound - sonatalyrics2_musicaldown.com_1771128455.mp3' },
+              { number: 2, title: 'Here with me', artist: 'D4VD', file: 'original sound - sonatalyrics2_musicaldown.com_1771128521.mp3' },
+              { number: 3, title: 'Balisong', artist: 'River Maya', file: 'original sound - sonatalyrics2_musicaldown.com_1771128554.mp3' },
+              { number: 4, title: 'Nangangamba', artist: 'Zach Tabudlo', file: 'original sound - sonatalyrics2_musicaldown.com_1771129379.mp3' },
+              { number: 5, title: 'Close to you', artist: 'Carpenters', file: 'original sound - sonatalyrics2_musicaldown.com_1771129427.mp3' },
+              { number: 6, title: 'Starting Over Again', artist: 'Natalie Cole', file: 'original sound - sonatalyrics2_musicaldown.com_1771129465.mp3' },
+              { number: 7, title: 'When i was your man', artist: 'Bruno Mars', file: 'original sound - sonatalyrics2_musicaldown.com_1771129493.mp3' },
+              { number: 8, title: 'Lips Of An Angle', artist: 'Hinder', file: 'original sound - sonatalyrics2_musicaldown.com_1771129514.mp3' },
+              { number: 9, title: 'On Bended Knee', artist: 'Boyz II Men', file: 'original sound - sonatalyrics2_musicaldown.com_1771129555.mp3' },
+              { number: 10, title: 'Teka Lang', artist: 'Emman', file: 'original sound - sonatalyrics2_musicaldown.com_1771129602.mp3' },
+              { number: 11, title: 'Ikaw At Ako', artist: 'Johnoy Danao', file: 'original sound - sonatalyrics2_musicaldown.com_1771129631.mp3' }
+            ]
+          }
+        ]
+      }
+    };
+
+    let currentArtistId = null;
+    let previousArtistId = null;
+
+    function showDetail(artistId) {
+      // remember previous selection so BACK can return to it
+      previousArtistId = currentArtistId;
+      currentArtistId = artistId;
+      const artist = artistsData[artistId];
+
+      document.getElementById('portalView').classList.remove('active');
+      document.getElementById('detailView').classList.add('active');
+
+      document.getElementById('detailImageEmoji').textContent = artist.emoji;
+      document.getElementById('detailName').textContent = artist.name;
+      document.getElementById('detailSubtitle').textContent = artist.subtitle;
+      document.getElementById('detailBio').textContent = artist.bio;
+
+      let html = '';
+      artist.albums.forEach(album => {
+        html += `<div class="album-section">
+          <h3 class="album-title">${album.title}</h3>
+          <div class="songs-grid">`;
+
+        album.songs.forEach(song => {
+          html += `<div class="song-card">
+            <div class="song-number">${song.number}</div>
+            <div class="song-title">${song.title}</div>
+            <div class="song-artist">${song.artist}</div>
+            <audio controls>
+              <source src="./mp3/${artist.folder}/${song.file}" type="audio/mpeg">
+            </audio>
+          </div>`;
+        });
+
+        html += `</div></div>`;
+      });
+
+      const nextArtist = getNextArtist(artistId);
+      html += `<div class="page-nav">
+        <button class="back-btn" onclick="goBack()">← BACK</button>
+        <button class="back-btn" onclick="showDetail('${nextArtist}')">NEXT PAGE →</button>
+        <button class="back-btn" onclick="window.scrollTo({top:0, behavior:'smooth'})">Back to Top</button>
+      </div>`;
+      
+      if (artistId === 'personal-collection') {
+        document.getElementById('topNav').innerHTML = '<div style="padding:20px 40px;"><button class="back-btn home-btn" onclick="goHome()">🏠 HOME</button></div>';
+      } else {
+        document.getElementById('topNav').innerHTML = '';
+      }
+      
+      document.getElementById('albumsContainer').innerHTML = html;
+      // Ensure only one audio element plays at a time: when one starts, pause the others.
+      (function attachAudioExclusivity(){
+        const audios = document.querySelectorAll('#albumsContainer audio');
+        audios.forEach(a => {
+          a.addEventListener('play', () => {
+            audios.forEach(other => { if (other !== a) other.pause(); });
+          });
+        });
+      })();
+      document.querySelector('nav').classList.add('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    function showPortal() {
+      document.getElementById('detailView').classList.remove('active');
+      document.getElementById('portalView').classList.add('active');
+      document.getElementById('topNav').innerHTML = '';
+      document.querySelector('nav').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    function goBack() {
+      if (previousArtistId) {
+        // capture current as next previous before navigating
+        const target = previousArtistId;
+        previousArtistId = currentArtistId;
+        showDetail(target);
+      } else {
+        showPortal();
+      }
+    }
+
+    function goHome() {
+      // navigate to site index
+      window.location.href = './index.html';
+    }
+
+    function getNextArtist(currentId) {
+      const artists = ['arthur-nery', 'flow-g', 'personal-collection'];
+      const currentIndex = artists.indexOf(currentId);
+      return artists[(currentIndex + 1) % artists.length];
+    }
+
+    window.addEventListener('DOMContentLoaded', () => showPortal());
+  </script>
+</body>
+</html>

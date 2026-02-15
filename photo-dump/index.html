@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Dump - Troy Winter Andrada</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Bookman Old Style', 'Bookman', 'URW Bookman L', serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #333;
+      line-height: 1.8;
+      min-height: 100vh;
+    }
+
+    nav {
+      background: #fff;
+      padding: 15px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav ul {
+      list-style: none;
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+
+    nav a {
+      color: #203a43;
+      text-decoration: none;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      transition: border-bottom 0.3s ease;
+    }
+
+    nav a:hover {
+      border-bottom: 2px solid #2c5364;
+    }
+
+    nav .logo {
+      font-size: 1.3rem;
+      margin-right: auto;
+      font-weight: 700;
+    }
+
+    .hero {
+      padding: 80px 60px;
+      background: linear-gradient(135deg, rgba(15, 32, 39, 0.9), rgba(32, 58, 67, 0.85), rgba(44, 83, 100, 0.8));
+      text-align: center;
+    }
+
+    .hero-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      color: #203a43;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: #555;
+    }
+
+    .content-wrapper {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 60px 40px;
+    }
+
+    .category-section {
+      margin-bottom: 80px;
+    }
+
+    .category-title {
+      font-size: 2rem;
+      color: #fff;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 3px solid #2c5364;
+      font-weight: 700;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .gallery-item {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .gallery-item-wrapper {
+      cursor: pointer;
+      position: relative;
+      height: 100%;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .gallery-label {
+      padding: 15px;
+      background: #f9f9f9;
+      text-align: center;
+      font-weight: 600;
+      color: #203a43;
+      font-size: 0.95rem;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      position: relative;
+      background: #fff;
+      padding: 40px;
+      border-radius: 16px;
+      max-width: 90%;
+      max-height: 90vh;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-image {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      text-align: center;
+      font-size: 1.3rem;
+      color: #203a43;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 25px;
+      font-size: 32px;
+      font-weight: bold;
+      color: #203a43;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: color 0.3s ease;
+    }
+
+    .close-btn:hover {
+      color: #2c5364;
+    }
+
+    .modal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-btn {
+      padding: 10px 20px;
+      background: #2c5364;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #203a43;
+    }
+
+    .nav-btn:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    .image-counter {
+      color: #555;
+      font-weight: 600;
+      flex: 1;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .back-home-btn {
+      display: inline-block;
+      margin-top: 40px;
+      padding: 12px 30px;
+      background: #2c5364;
+      color: #fff;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: background 0.3s ease;
+      text-align: center;
+    }
+
+    .back-home-btn:hover {
+      background: #203a43;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px;
+      color: #ccc;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        padding: 40px 20px;
+      }
+
+      .hero-card {
+        padding: 30px 20px;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .content-wrapper {
+        padding: 40px 20px;
+      }
+
+      .category-title {
+        font-size: 1.5rem;
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+      }
+
+      .gallery-item img {
+        height: 150px;
+      }
+
+      .modal-content {
+        max-width: 95%;
+        padding: 20px;
+      }
+
+      .close-btn {
+        top: 10px;
+        right: 15px;
+        font-size: 28px;
+      }
+
+      nav {
+        padding: 15px 20px;
+      }
+
+      nav ul {
+        gap: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<nav>
+<ul>
+<li class="logo">STORIES WRITTEN IN CODE</li>
+<li><a href="../index.html">Home</a></li>
+</ul>
+</nav>
+
+<header class="hero">
+<div class="hero-card">
+<h1>Photo Dump</h1>
+<p>A visual collection of all photos from my blogs, biography, and personal memories</p>
+</div>
+</header>
+
+<div class="content-wrapper">
+
+<!-- BIOGRAPHY SECTION -->
+<div class="category-section">
+<h2 class="category-title">📖 Biography</h2>
+<div class="gallery-grid">
+
+<div class="gallery-item" onclick="openModal(0)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/childhood.jpg" alt="Childhood Photo">
+<div class="gallery-label">Childhood</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(1)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/teenage3.jpg" alt="Teenage Years">
+<div class="gallery-label">Teenage Years</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(2)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/college.jpg" alt="College Life">
+<div class="gallery-label">College Life</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- BLOG 1 SECTION -->
+<div class="category-section">
+<h2 class="category-title">📚 Blog 1: How AI Helped Me</h2>
+<div class="gallery-grid">
+
+<div class="gallery-item" onclick="openModal(3)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/AI.jpg" alt="AI Technology">
+<div class="gallery-label">AI Technology</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(4)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/AI TUTOR.jpg" alt="AI Tutor">
+<div class="gallery-label">AI Tutor</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(5)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/fear and advantage.jpg" alt="Fear vs Advantage">
+<div class="gallery-label">Fear vs Advantage</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(6)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/conclusion ai.jpg" alt="AI Conclusion">
+<div class="gallery-label">AI Conclusion</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- BLOG 2 SECTION -->
+<div class="category-section">
+<h2 class="category-title">💖 Blog 2: Growing Together</h2>
+<div class="gallery-grid">
+
+<div class="gallery-item" onclick="openModal(7)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/BLOG 2 - 1.jpg" alt="Growing Together 1">
+<div class="gallery-label">Growing Together</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(8)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/BLOG 2 - 2.jpg" alt="Mutual Support">
+<div class="gallery-label">Mutual Support</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(9)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/BLOG2 - 3.jpg" alt="Balance and Harmony">
+<div class="gallery-label">Balance & Harmony</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(10)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/BLOG 2 -4.jpg" alt="Building Strength">
+<div class="gallery-label">Building Strength</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(11)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/BLOG 2 5.jpg" alt="Lessons & Future">
+<div class="gallery-label">Lessons & Future</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- BLOG 3 SECTION -->
+<div class="category-section">
+<h2 class="category-title">🚀 Blog 3: Debugging Today</h2>
+<div class="gallery-grid">
+
+<div class="gallery-item" onclick="openModal(12)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/CCSS BLOG 3.jpg" alt="CCSS Skills">
+<div class="gallery-label">CCSS Development</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- PERSONAL COLLECTION -->
+<div class="category-section">
+<h2 class="category-title">🎞️ Personal Collection</h2>
+<div class="gallery-grid">
+
+<div class="gallery-item" onclick="openModal(13)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/TROY.jpg" alt="Troy Portrait">
+<div class="gallery-label">Portrait</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(14)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/for landing page troy.jpg" alt="Troy Casual">
+<div class="gallery-label">Casual Shot</div>
+</div>
+</div>
+
+<div class="gallery-item" onclick="openModal(15)">
+<div class="gallery-item-wrapper">
+<img src="../assets/images/mikkee.jpg" alt="Friends Moment">
+<div class="gallery-label">Friends</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div style="text-align: center;">
+<a href="../index.html" class="back-home-btn">← Back to Home</a>
+</div>
+
+</div>
+
+<!-- Modal for viewing full images -->
+<div id="imageModal" class="modal">
+<div class="modal-content">
+<button class="close-btn" onclick="closeModal()">&times;</button>
+<div class="modal-title" id="modalTitle">Photo</div>
+<img id="modalImage" src="" alt="Full view" class="modal-image">
+<div class="modal-nav">
+<button class="nav-btn" onclick="prevImage()" id="prevBtn">← Previous</button>
+<span class="image-counter"><span id="currentIndex">1</span> / 16</span>
+<button class="nav-btn" onclick="nextImage()" id="nextBtn">Next →</button>
+</div>
+</div>
+</div>
+
+<footer>
+<small>Photo Dump Gallery — Created by TROY WINTER ANDRADA</small>
+</footer>
+
+<script>
+const images = [
+  // Biography (0-2)
+  { src: "../assets/images/childhood.jpg", title: "Childhood - Biography" },
+  { src: "../assets/images/teenage3.jpg", title: "Teenage Years - Biography" },
+  { src: "../assets/images/college.jpg", title: "College Life - Biography" },
+  
+  // Blog 1 (3-6)
+  { src: "../assets/images/AI.jpg", title: "AI Technology - Blog 1" },
+  { src: "../assets/images/AI TUTOR.jpg", title: "AI Tutor - Blog 1" },
+  { src: "../assets/images/fear and advantage.jpg", title: "Fear vs Advantage - Blog 1" },
+  { src: "../assets/images/conclusion ai.jpg", title: "AI Conclusion - Blog 1" },
+  
+  // Blog 2 (7-11)
+  { src: "../assets/images/BLOG 2 - 1.jpg", title: "Growing Together - Blog 2" },
+  { src: "../assets/images/BLOG 2 - 2.jpg", title: "Mutual Support - Blog 2" },
+  { src: "../assets/images/BLOG2 - 3.jpg", title: "Balance & Harmony - Blog 2" },
+  { src: "../assets/images/BLOG 2 -4.jpg", title: "Building Strength - Blog 2" },
+  { src: "../assets/images/BLOG 2 5.jpg", title: "Lessons & Future - Blog 2" },
+  
+  // Blog 3 (12)
+  { src: "../assets/images/CCSS BLOG 3.jpg", title: "CCSS Development - Blog 3" },
+  
+  // Personal (13-15)
+  { src: "../assets/images/TROY.jpg", title: "Portrait - Personal Collection" },
+  { src: "../assets/images/for landing page troy.jpg", title: "Casual Shot - Personal Collection" },
+  { src: "../assets/images/mikkee.jpg", title: "Friends - Personal Collection" }
+];
+
+let currentImageIndex = 0;
+
+function openModal(index) {
+  currentImageIndex = index;
+  const modal = document.getElementById("imageModal");
+  const modalImage = document.getElementById("modalImage");
+  const modalTitle = document.getElementById("modalTitle");
+  modalImage.src = images[index].src;
+  modalTitle.textContent = images[index].title;
+  document.getElementById("currentIndex").textContent = index + 1;
+  updateButtonStates();
+  modal.classList.add("active");
+}
+
+function closeModal() {
+  const modal = document.getElementById("imageModal");
+  modal.classList.remove("active");
+}
+
+function nextImage() {
+  if (currentImageIndex < images.length - 1) {
+    openModal(currentImageIndex + 1);
+  }
+}
+
+function prevImage() {
+  if (currentImageIndex > 0) {
+    openModal(currentImageIndex - 1);
+  }
+}
+
+function updateButtonStates() {
+  document.getElementById("prevBtn").disabled = currentImageIndex === 0;
+  document.getElementById("nextBtn").disabled = currentImageIndex === images.length - 1;
+}
+
+// Close modal when clicking outside
+document.addEventListener("click", function(event) {
+  const modal = document.getElementById("imageModal");
+  if (event.target === modal) {
+    closeModal();
+  }
+});
+
+// Keyboard navigation
+document.addEventListener("keydown", function(event) {
+  const modal = document.getElementById("imageModal");
+  if (modal.classList.contains("active")) {
+    if (event.key === "ArrowLeft") prevImage();
+    if (event.key === "ArrowRight") nextImage();
+    if (event.key === "Escape") closeModal();
+  }
+});
+</script>
+
+</body>
+</html>
